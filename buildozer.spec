@@ -5,12 +5,12 @@ package.domain = org.test
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas
 version = 0.1
-requirements = python3,kivy==2.1.0
+requirements = python3,kivy
 orientation = portrait
 fullscreen = 0
-android.api = 28
+android.api = 30
 android.minapi = 21
-android.ndk = 23b
+android.ndk = 25b
 android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True
 

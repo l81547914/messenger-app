@@ -10,7 +10,8 @@ jobs:
         id: buildozer
         with:
           command: buildozer android debug
-          buildozer_version: stable
+          image: kivy/buildozer:stable
+          pull_image: false
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:

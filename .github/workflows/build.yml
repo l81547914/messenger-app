@@ -5,22 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Update Docker
-        run: |
-          sudo apt-get update
-          sudo apt-get install --only-upgrade docker-ce docker-ce-cli containerd.io
-          
-      - name: Build
-        uses: ArtemSBulgakov/buildozer-action@v1
+      - name: Build with Buildozer
+        uses: guysoft/buildozer-action@master
         id: buildozer
         with:
           command: buildozer android debug
-          image: kivy/buildozer:stable
-          pull_image: false
-          
-      - name: Upload
+      - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: apk
-          path: ${{ steps.buildozer.outputs.filename }}
+          name: messenger-apk
+          path: bin/*.apk

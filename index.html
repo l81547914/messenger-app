@@ -42,7 +42,6 @@
         .nav-btn.active { color: var(--accent); }
         .nav-btn svg { width: 26px; height: 26px; margin-bottom: 4px; fill: currentColor; }
         .nav-btn span { font-size: 11px; font-weight: 500; }
-        .nav-badge { position: absolute; top: -2px; right: 15px; background: var(--accent); color: white; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 10px; }
 
         /* ЭКРАН ПРОФИЛЯ */
         .profile-screen { display: none; flex-direction: column; height: 100vh; background-color: var(--bg); overflow-y: auto; padding-bottom: 70px; }
@@ -104,7 +103,6 @@
         .account-info-text { flex: 1; }
         .account-info-value { font-size: 16px; color: var(--text); }
         .account-info-label { font-size: 13px; color: var(--subtext); }
-        .account-info-edit { color: var(--subtext); font-size: 20px; }
 
         /* ЭКРАН ЧАТА */
         .chat-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--bg); z-index: 50; display: none; flex-direction: column; }
@@ -249,7 +247,6 @@
             </div>
         </div>
 
-        <!-- Кнопка выхода -->
         <button class="logout-btn" onclick="logout()">Выйти из аккаунта</button>
     </div>
 
@@ -276,4 +273,10 @@
                 <div class="account-label">О себе</div>
                 <input type="text" id="edit-bio" class="account-input" placeholder="Напишите немного о себе." maxlength="70">
             </div>
-   
+        </div>
+        <div class="account-hint">Напишите немного о себе.</div>
+
+        <div class="account-section" style="padding: 0;">
+            <div style="padding: 15px 16px 5px 16px; color: var(--accent); font-size: 14px; font-weight: 500;">Информация о Вас</div>
+            
+  

@@ -20,12 +20,15 @@ jobs:
 
       - name: Prepare Android SDK
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "build-tools;35.0.0" "platforms;android-30"
+          export ANDROID_HOME=$HOME/.buildozer/android/platform/android-sdk
+          export PATH=$PATH:$ANDROID_HOME/tools/bin:$ANDROID_HOME/platform-tools
+          yes | $ANDROID_HOME/tools/bin/sdkmanager --licenses
+          $ANDROID_HOME/tools/bin/sdkmanager "build-tools;35.0.0" "platforms;android-30"
+          chmod +x $ANDROID_HOME/build-tools/35.0.0/aidl
 
       - name: Build with Buildozer
         run: |
-          buildozer android debug
+          echo y | buildozer android debug
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4

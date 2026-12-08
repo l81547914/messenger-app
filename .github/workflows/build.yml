@@ -18,17 +18,24 @@ jobs:
           python3 -m pip install --upgrade pip
           python3 -m pip install buildozer cython==0.29.33
 
-      - name: Prepare Android SDK
+      - name: Setup Android SDK manually
         run: |
+          mkdir -p $HOME/.buildozer/android/platform/android-sdk
+          cd $HOME/.buildozer/android/platform/android-sdk
+          wget https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip commandlinetools-linux-11076708_latest.zip
+          mkdir -p cmdline-tools/latest
+          mv cmdline-tools/* cmdline-tools/latest/ 2>/dev/null || true
+          
           export ANDROID_HOME=$HOME/.buildozer/android/platform/android-sdk
-          export PATH=$PATH:$ANDROID_HOME/tools/bin:$ANDROID_HOME/platform-tools
-          yes | $ANDROID_HOME/tools/bin/sdkmanager --licenses
-          $ANDROID_HOME/tools/bin/sdkmanager "build-tools;35.0.0" "platforms;android-30"
-          chmod +x $ANDROID_HOME/build-tools/35.0.0/aidl
+          export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
+          yes | sdkmanager --licenses || true
+          sdkmanager "platforms;android-30" "build-tools;34.0.0"
+          chmod +x $ANDROID_HOME/build-tools/34.0.0/aidl
 
       - name: Build with Buildozer
         run: |
-          echo y | buildozer android debug
+          buildozer android debug
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4

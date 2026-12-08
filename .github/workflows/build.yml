@@ -18,6 +18,11 @@ jobs:
           python3 -m pip install --upgrade pip
           python3 -m pip install buildozer cython==0.29.33
 
+      - name: Prepare Android SDK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "build-tools;35.0.0" "platforms;android-30"
+
       - name: Build with Buildozer
         run: |
           buildozer android debug

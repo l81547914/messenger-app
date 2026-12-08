@@ -20,7 +20,6 @@ jobs:
 
       - name: Setup Android SDK manually
         run: |
-          # Принудительно указываем новую Java
           export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
           export PATH=$JAVA_HOME/bin:$PATH
           
@@ -50,6 +49,12 @@ jobs:
         run: |
           export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
           export PATH=$JAVA_HOME/bin:$PATH
+          
+          # Принудительно заставляем Buildozer использовать ЕГО NDK, а не системный
+          unset ANDROID_NDK
+          unset ANDROID_NDK_HOME
+          unset ANDROID_NDK_ROOT
+          
           buildozer android debug
 
       - name: Upload Artifact

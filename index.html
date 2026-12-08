@@ -16,7 +16,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; user-select: none; position: relative; }
 
-        /* ГЛАВНЫЙ ЭКРАН */
         #main-screen { display: flex; flex-direction: column; height: 100vh; }
         .header { background-color: var(--header); padding: 10px 16px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
         .top-row { display: flex; justify-content: space-between; align-items: center; }
@@ -24,9 +23,13 @@
         .search-bar { background-color: var(--search); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; color: var(--subtext); }
         .search-bar svg { width: 20px; height: 20px; fill: var(--subtext); margin-right: 10px; }
         .search-bar input { background: transparent; border: none; color: white; outline: none; width: 100%; font-size: 16px; }
+
+        .tabs { display: flex; gap: 10px; padding: 0 16px 10px; background-color: var(--header); overflow-x: auto; flex-shrink: 0; }
+        .tab-btn { background-color: var(--search); color: var(--text); border: none; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        .tab-btn.active { background-color: var(--badge-bg); color: white; }
         
         .main-content { flex: 1; overflow-y: auto; }
-        .chat-item { display: flex; padding: 10px 16px; cursor: pointer; transition: background 0.1s; align-items: center; }
+        .chat-item { display: flex; padding: 10px 16px; cursor: pointer; align-items: center; }
         .chat-item:active { background-color: var(--search); }
         .avatar { width: 54px; height: 54px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 20px; font-weight: 500; color: white; margin-right: 12px; flex-shrink: 0; }
         .chat-content { flex: 1; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid var(--divider); padding-bottom: 10px; }
@@ -36,14 +39,12 @@
         .chat-bottom { display: flex; justify-content: space-between; align-items: center; }
         .chat-last { font-size: 14px; color: var(--subtext); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
 
-        /* НИЖНЕЕ МЕНЮ */
         .bottom-nav { background-color: var(--header); display: flex; padding: 8px 0 12px 0; border-top: 1px solid var(--divider); flex-shrink: 0; }
         .nav-btn { flex: 1; background: none; border: none; display: flex; flex-direction: column; align-items: center; color: var(--subtext); cursor: pointer; position: relative; }
         .nav-btn.active { color: var(--accent); }
         .nav-btn svg { width: 26px; height: 26px; margin-bottom: 4px; fill: currentColor; }
         .nav-btn span { font-size: 11px; font-weight: 500; }
 
-        /* ЭКРАН ПРОФИЛЯ */
         .profile-screen { display: none; flex-direction: column; height: 100vh; background-color: var(--bg); overflow-y: auto; padding-bottom: 70px; }
         .profile-header { display: flex; justify-content: space-between; padding: 10px 16px; background-color: transparent; }
         .profile-header-icon { background-color: rgba(255,255,255,0.1); border-radius: 50%; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; color: white; cursor: pointer; }
@@ -68,7 +69,6 @@
         .profile-tab { flex: 1; text-align: center; padding: 12px 0; color: var(--subtext); font-weight: 500; cursor: pointer; border-bottom: 2px solid transparent; }
         .profile-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-        /* МАГАЗИН ПОДАРКОВ */
         .gift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; }
         .gift-card { background-color: var(--card-bg); border-radius: 16px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; position: relative; text-align: center; border: 1px solid transparent; }
         .gift-img { width: 80px; height: 80px; object-fit: contain; margin-bottom: 8px; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.6)); animation: float 3s ease-in-out infinite; }
@@ -83,7 +83,6 @@
         .gift-card.gold { border: 1px solid var(--gold); background: linear-gradient(180deg, #17212b 0%, #2e2714 100%); }
         .gold-badge { position: absolute; top: 8px; right: 8px; background: linear-gradient(45deg, #ffd700, #ffaa00); color: black; font-size: 9px; font-weight: bold; padding: 3px 6px; border-radius: 4px; text-transform: uppercase; }
 
-        /* ЭКРАН РЕДАКТИРОВАНИЯ АККАУНТА */
         .account-screen { display: none; flex-direction: column; height: 100vh; background-color: var(--bg); overflow-y: auto; }
         .account-header { background-color: var(--header); padding: 10px 16px; display: flex; align-items: center; gap: 15px; }
         .account-header-title { font-size: 20px; font-weight: 500; }
@@ -104,7 +103,6 @@
         .account-info-value { font-size: 16px; color: var(--text); }
         .account-info-label { font-size: 13px; color: var(--subtext); }
 
-        /* ЭКРАН ЧАТА */
         .chat-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--bg); z-index: 50; display: none; flex-direction: column; }
         .chat-header { background-color: var(--header); height: 56px; display: flex; align-items: center; padding: 0 8px; border-bottom: 1px solid var(--divider); flex-shrink: 0; }
         .chat-back-btn { background: none; border: none; color: var(--accent); padding: 8px; cursor: pointer; }
@@ -120,7 +118,6 @@
         .chat-input-area input { flex: 1; background-color: var(--msg-in); border: none; border-radius: 20px; padding: 12px 16px; color: white; outline: none; font-size: 15px; }
         .send-btn { background: var(--accent); border: none; width: 44px; height: 44px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-left: 8px; cursor: pointer; }
 
-        /* Анимация покупки */
         #gift-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 999; display: none; justify-content: center; align-items: center; flex-direction: column; }
         #gift-animation-img { width: 150px; height: 150px; object-fit: contain; animation: pop 0.6s ease-out forwards; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.8)); }
         .gift-text { color: white; font-size: 24px; font-weight: bold; margin-top: 20px; opacity: 0; animation: fadeIn 0.5s 0.3s forwards; }
@@ -128,8 +125,6 @@
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
         .hidden { display: none !important; }
-        
-        /* Кнопка выхода */
         .logout-btn { margin: 20px 16px; background-color: #e53935; color: white; border: none; padding: 15px; border-radius: 10px; font-weight: bold; font-size: 16px; cursor: pointer; }
     </style>
 </head>
@@ -153,14 +148,22 @@
             </div>
         </div>
 
+        <div class="tabs">
+            <button class="tab-btn active">Все чаты</button>
+            <button class="tab-btn">Личные</button>
+        </div>
+
         <div class="main-content" id="chats-list">
+            <!-- ТЕСТ-ЧАТ -->
             <div class="chat-item" onclick="openChat('Тест-чат', 'ваш личный чат')">
                 <div class="avatar" style="background-color: #5eb5f7;">📝</div>
                 <div class="chat-content">
                     <div class="chat-top"><span class="chat-name">Тест-чат</span><span class="chat-time">только что</span></div>
-                    <div class="chat-bottom"><span class="chat-last" id="last-test">Напиши сюда что-нибудь...</span></div>
+                    <div class="chat-bottom"><span class="chat-last">Напиши сюда что-нибудь...</span></div>
                 </div>
             </div>
+
+            <!-- АННА -->
             <div class="chat-item" onclick="openChat('Анна', 'был(а) недавно')">
                 <div class="avatar" style="background-color: #e91e63;">А</div>
                 <div class="chat-content">
@@ -240,7 +243,7 @@
                 </div>
                 <div class="gift-card gold">
                     <div class="gold-badge">GOLD</div>
-                    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Smilies/Frog.png" class="gift-img" style="filter: sepia(1) saturate(5) hue-rotate(5deg) drop-shadow(0 0 10px gold);" alt="Золотой Пепе">
+                    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Smilies/Frog.png" class="gift-img" style="filter: sepia(1) saturate(5) hue-rotate(5deg);" alt="Золотой Пепе">
                     <div class="gift-name">Пепе</div><div class="gift-sub">Золотой</div><div class="gift-price">500 000 ⭐</div>
                     <button class="buy-btn" onclick="buyGift('Пепе (Золотой)', 500000, 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Smilies/Frog.png')">Купить</button>
                 </div>
@@ -271,12 +274,4 @@
         <div class="account-section">
             <div class="account-row">
                 <div class="account-label">О себе</div>
-                <input type="text" id="edit-bio" class="account-input" placeholder="Напишите немного о себе." maxlength="70">
-            </div>
-        </div>
-        <div class="account-hint">Напишите немного о себе.</div>
-
-        <div class="account-section" style="padding: 0;">
-            <div style="padding: 15px 16px 5px 16px; color: var(--accent); font-size: 14px; font-weight: 500;">Информация о Вас</div>
-            
-  
+                <input type="text" id="edit-bio" class="account-input" placeholder=

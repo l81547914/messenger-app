@@ -20,18 +20,33 @@ jobs:
 
       - name: Setup Android SDK manually
         run: |
+          # Создаем директорию, которую ожидает Buildozer
           mkdir -p $HOME/.buildozer/android/platform/android-sdk
           cd $HOME/.buildozer/android/platform/android-sdk
+          
+          # Скачиваем официальные консольные инструменты Android
           wget https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          unzip commandlinetools-linux-11076708_latest.zip
+          unzip -q commandlinetools-linux-11076708_latest.zip
+          
+          # Формируем структуру папок: копируем в cmdline-tools/latest и дублируем в tools (как ждет Buildozer)
           mkdir -p cmdline-tools/latest
           mv cmdline-tools/* cmdline-tools/latest/ 2>/dev/null || true
           
+          mkdir -p tools/bin
+          cp -r cmdline-tools/latest/bin/* tools/bin/
+          cp -r cmdline-tools/latest/lib tools/lib/
+          
+          # Задаем переменные окружения и принимаем лицензии
           export ANDROID_HOME=$HOME/.buildozer/android/platform/android-sdk
           export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
           yes | sdkmanager --licenses || true
+          
+          # Устанавливаем нужные платформы и стабильные build-tools (34.0.0)
           sdkmanager "platforms;android-30" "build-tools;34.0.0"
+          
+          # Выдаем права на выполнение
           chmod +x $ANDROID_HOME/build-tools/34.0.0/aidl
+          chmod +x $ANDROID_HOME/tools/bin/sdkmanager
 
       - name: Build with Buildozer
         run: |

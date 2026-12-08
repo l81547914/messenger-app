@@ -46,11 +46,12 @@ jobs:
           chmod +x $ANDROID_HOME/tools/bin/sdkmanager
 
       - name: Build with Buildozer
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2g -Dorg.gradle.daemon=false"
         run: |
           export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
           export PATH=$JAVA_HOME/bin:$PATH
           
-          # Принудительно заставляем Buildozer использовать ЕГО NDK, а не системный
           unset ANDROID_NDK
           unset ANDROID_NDK_HOME
           unset ANDROID_NDK_ROOT

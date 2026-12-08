@@ -20,6 +20,10 @@ jobs:
 
       - name: Setup Android SDK manually
         run: |
+          # Принудительно указываем новую Java
+          export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+          export PATH=$JAVA_HOME/bin:$PATH
+          
           mkdir -p $HOME/.buildozer/android/platform/android-sdk
           cd $HOME/.buildozer/android/platform/android-sdk
           
@@ -36,10 +40,7 @@ jobs:
           export ANDROID_HOME=$HOME/.buildozer/android/platform/android-sdk
           export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
           
-          # Принимаем лицензии (используя новую Java)
           yes | sdkmanager --licenses || true
-          
-          # Качаем стабильные build-tools
           sdkmanager "platforms;android-30" "build-tools;34.0.0"
           
           chmod +x $ANDROID_HOME/build-tools/34.0.0/aidl
@@ -47,6 +48,8 @@ jobs:
 
       - name: Build with Buildozer
         run: |
+          export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+          export PATH=$JAVA_HOME/bin:$PATH
           buildozer android debug
 
       - name: Upload Artifact

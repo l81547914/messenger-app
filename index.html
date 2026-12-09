@@ -1,100 +1,337 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Discogram</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-        body { background-color: #0e1621; color: white; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-        .auth-screen { padding: 24px; display: flex; flex-direction: column; justify-content: center; height: 100vh; }
-        .auth-title { font-size: 28px; font-weight: bold; margin-bottom: 20px; }
-        .auth-input { background-color: #17212b; border: none; padding: 16px; border-radius: 10px; color: white; font-size: 18px; width: 100%; margin-bottom: 20px; outline: none; }
-        .auth-btn { background-color: #5eb5f7; color: white; border: none; padding: 16px; border-radius: 10px; font-size: 18px; font-weight: bold; width: 100%; cursor: pointer; }
-        .hidden { display: none !important; }
-        #main-screen { display: none; flex-direction: column; height: 100vh; }
-        .header { background-color: #17212b; padding: 15px; font-size: 20px; font-weight: bold; }
-        .chat-list { flex: 1; padding: 15px; }
-        .chat-item { padding: 15px; border-bottom: 1px solid #101921; cursor: pointer; }
-        #chat-screen { display: none; flex-direction: column; height: 100vh; position: fixed; top: 0; left: 0; width: 100%; background-color: #0e1621; z-index: 100; }
-        .chat-header { background-color: #17212b; padding: 15px; display: flex; align-items: center; font-size: 18px; font-weight: bold; }
-        .back-btn { background: none; border: none; color: #5eb5f7; font-size: 24px; margin-right: 15px; cursor: pointer; }
-        .messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; }
-        .msg { background-color: #2b5278; padding: 10px; border-radius: 10px; margin-bottom: 10px; align-self: flex-end; max-width: 80%; }
-        .input-area { background-color: #17212b; padding: 10px; display: flex; }
-        .input-area input { flex: 1; padding: 10px; border-radius: 20px; border: none; outline: none; background-color: #182533; color: white; }
-        .input-area button { background-color: #5eb5f7; border: none; border-radius: 50%; width: 40px; height: 40px; margin-left: 10px; cursor: pointer; color: white; font-size: 18px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Discogram</title>
+<style>
+:root{
+  --bg:#0e1621; --panel:#17212b; --panel2:#1e2c3a; --line:#101921;
+  --accent:#5eb5f7; --out:#2b5278; --in:#182533; --muted:#6d7f8f; --text:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;height:100dvh}
+body{background:var(--bg);color:var(--text);overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg)}
+.screen.active{display:flex}
+button{cursor:pointer;font-family:inherit}
+
+/* Auth */
+.auth{padding:24px;justify-content:center;align-items:center;text-align:center}
+.logo{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,#37aee2,#1e96c8);
+  display:flex;align-items:center;justify-content:center;font-size:54px;margin-bottom:24px;box-shadow:0 8px 30px #37aee255}
+.auth h1{font-size:26px;margin-bottom:8px}
+.auth p{color:var(--muted);margin-bottom:28px;font-size:15px;max-width:300px}
+.auth input{background:transparent;border:1px solid #2b3a49;padding:16px;border-radius:12px;color:#fff;
+  font-size:18px;width:100%;max-width:360px;margin-bottom:18px;outline:none;text-align:center;transition:.2s}
+.auth input:focus{border-color:var(--accent)}
+.btn{background:var(--accent);color:#0e1621;border:none;padding:15px;border-radius:12px;font-size:16px;
+  font-weight:700;width:100%;max-width:360px;text-transform:uppercase;letter-spacing:.5px;transition:.15s}
+.btn:active{transform:scale(.97)}
+
+/* Top bar */
+.topbar{background:var(--panel);padding:10px 14px;display:flex;align-items:center;gap:12px;min-height:56px;box-shadow:0 1px 0 var(--line)}
+.topbar .title{font-size:20px;font-weight:600;flex:1}
+.icon-btn{background:none;border:none;color:#9fb1c2;font-size:22px;width:40px;height:40px;border-radius:50%;transition:.15s}
+.icon-btn:active{background:#ffffff14}
+.search{margin:8px 12px;background:var(--panel);border:none;border-radius:20px;padding:10px 16px;color:#fff;font-size:15px;outline:none}
+.balance{background:#ffffff14;padding:6px 12px;border-radius:16px;font-size:14px;font-weight:600}
+
+/* Chat list */
+.chat-list{flex:1;overflow-y:auto}
+.chat-item{display:flex;gap:12px;padding:10px 14px;cursor:pointer;transition:background .15s;align-items:center}
+.chat-item:hover,.chat-item:active{background:var(--panel)}
+.avatar{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:700;flex-shrink:0;color:#fff}
+.avatar.sm{width:40px;height:40px;font-size:16px}
+.ci-body{flex:1;min-width:0;border-bottom:1px solid var(--line);padding-bottom:10px}
+.ci-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ci-name{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-time{font-size:12px;color:var(--muted)}
+.ci-last{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.badge{background:var(--accent);color:#0e1621;border-radius:12px;min-width:22px;height:22px;padding:0 7px;
+  font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:3px}
+.fab{position:absolute;right:18px;bottom:22px;width:56px;height:56px;border-radius:50%;border:none;
+  background:var(--accent);color:#0e1621;font-size:24px;box-shadow:0 4px 14px #0008}
+
+/* Chat */
+.chat-head{background:var(--panel);display:flex;align-items:center;gap:10px;padding:8px 10px;box-shadow:0 1px 0 var(--line)}
+.chat-head .info{flex:1;line-height:1.2}
+.chat-head .nm{font-weight:600;font-size:16px}
+.chat-head .st{font-size:13px;color:var(--muted)}
+.chat-head .st.typing{color:var(--accent)}
+.messages{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:3px;
+  background:radial-gradient(circle at 20% 10%,#14202c,#0b121a)}
+.day{align-self:center;background:#00000055;color:#cfd8e0;font-size:12px;padding:3px 12px;border-radius:12px;margin:8px 0}
+.msg{max-width:80%;padding:7px 10px 6px;border-radius:14px;position:relative;word-wrap:break-word;
+  animation:pop .18s ease-out;font-size:15px;line-height:1.35}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.msg.out{align-self:flex-end;background:var(--out);border-bottom-right-radius:4px}
+.msg.in{align-self:flex-start;background:var(--in);border-bottom-left-radius:4px}
+.meta{float:right;margin:6px 0 -3px 10px;font-size:11px;color:#ffffff99;display:flex;gap:3px;align-items:center}
+.ticks{color:#7fd0ff}
+.gift-card{align-self:center;background:linear-gradient(160deg,#ffffff18,#ffffff08);backdrop-filter:blur(6px);
+  border:1px solid #ffffff22;border-radius:18px;padding:16px 26px;text-align:center;margin:8px 0;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+.gift-card .big{font-size:64px;animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px) rotate(4deg)}}
+.gift-card .gt{font-size:13px;color:#cfd8e0;margin-top:6px}
+.gift-card .gn{font-weight:700;margin-top:2px}
+.gift-card .gp{font-size:12px;color:#ffd75e;margin-top:4px}
+
+.input-area{background:var(--panel);display:flex;align-items:flex-end;gap:6px;padding:8px}
+.input-area textarea{flex:1;resize:none;max-height:110px;height:42px;padding:11px 14px;border-radius:21px;border:none;
+  outline:none;background:var(--bg);color:#fff;font-size:15px;line-height:1.3}
+.send{background:var(--accent);border:none;border-radius:50%;width:42px;height:42px;color:#0e1621;font-size:18px;flex-shrink:0}
+
+/* Gift sheet */
+.overlay{position:fixed;inset:0;background:#0009;display:none;z-index:200;align-items:flex-end}
+.overlay.show{display:flex}
+.sheet{background:var(--panel);width:100%;max-height:75%;border-radius:20px 20px 0 0;padding:16px;overflow-y:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sheet h3{text-align:center;margin-bottom:4px}
+.sheet .sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gift{background:var(--panel2);border:2px solid transparent;border-radius:14px;padding:12px 4px;text-align:center;color:#fff;transition:.15s}
+.gift.sel{border-color:var(--accent);transform:scale(1.03)}
+.gift .e{font-size:40px}
+.gift .n{font-size:13px;margin-top:4px}
+.gift .p{font-size:12px;color:#ffd75e;margin-top:2px}
+.sheet .btn{max-width:none;margin-top:16px}
+.sheet .btn:disabled{opacity:.4}
+
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#000c;padding:10px 18px;border-radius:20px;
+  font-size:14px;z-index:300;opacity:0;pointer-events:none;transition:.3s}
+.toast.show{opacity:1}
+.confetti{position:fixed;top:-20px;font-size:24px;z-index:250;pointer-events:none;animation:fall 2s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+</style>
 </head>
 <body>
 
-    <div id="login-screen" class="auth-screen">
-        <div class="auth-title">Discogram</div>
-        <input type="tel" id="phone-input" class="auth-input" placeholder="+7 999 123-45-67">
-        <button class="auth-btn" onclick="goToCode()">Далее</button>
-    </div>
+<div id="login-screen" class="screen auth active">
+  <div class="logo">✈️</div>
+  <h1>Discogram</h1>
+  <p>Подтвердите код страны и введите свой номер телефона.</p>
+  <input type="tel" id="phone-input" placeholder="+7 999 123-45-67">
+  <button class="btn" onclick="goToCode()">Далее</button>
+</div>
 
-    <div id="code-screen" class="auth-screen hidden">
-        <div class="auth-title">Введите код</div>
-        <input type="tel" id="code-input" class="auth-input" placeholder="12345">
-        <button class="auth-btn" onclick="login()">Войти</button>
-    </div>
+<div id="code-screen" class="screen auth">
+  <div class="logo">💬</div>
+  <h1>Введите код</h1>
+  <p id="code-hint">Мы отправили код в приложение.</p>
+  <input type="tel" id="code-input" placeholder="•••••" maxlength="5">
+  <button class="btn" onclick="login()">Войти</button>
+</div>
 
-    <div id="main-screen" class="hidden">
-        <div class="header">Discogram</div>
-        <div class="chat-list">
-            <div class="chat-item" onclick="openChat()">Общий чат</div>
-        </div>
-    </div>
+<div id="main-screen" class="screen">
+  <div class="topbar">
+    <div class="title">Discogram</div>
+    <div class="balance" id="balance">⭐ 0</div>
+    <button class="icon-btn" onclick="logout()" title="Выйти">⎋</button>
+  </div>
+  <input class="search" id="search" placeholder="🔍 Поиск" oninput="renderChats()">
+  <div class="chat-list" id="chat-list"></div>
+  <button class="fab" onclick="addStars()" title="Пополнить">⭐</button>
+</div>
 
-    <div id="chat-screen">
-        <div class="chat-header">
-            <button class="back-btn" onclick="closeChat()">←</button>
-            <span>Общий чат</span>
-        </div>
-        <div class="messages" id="messages"></div>
-        <div class="input-area">
-            <input type="text" id="msg-input" placeholder="Сообщение...">
-            <button onclick="sendMessage()">➤</button>
-        </div>
-    </div>
+<div id="chat-screen" class="screen">
+  <div class="chat-head">
+    <button class="icon-btn" onclick="closeChat()">←</button>
+    <div class="avatar sm" id="ch-avatar"></div>
+    <div class="info"><div class="nm" id="ch-name"></div><div class="st" id="ch-status">в сети</div></div>
+    <button class="icon-btn" onclick="openGifts()" title="Подарок">🎁</button>
+  </div>
+  <div class="messages" id="messages"></div>
+  <div class="input-area">
+    <button class="icon-btn" onclick="openGifts()">🎁</button>
+    <textarea id="msg-input" rows="1" placeholder="Сообщение"></textarea>
+    <button class="send" onclick="sendMessage()">➤</button>
+  </div>
+</div>
 
-    <script>
-        function goToCode() {
-            const phone = document.getElementById('phone-input').value;
-            if (phone.length > 5) {
-                document.getElementById('login-screen').classList.add('hidden');
-                document.getElementById('code-screen').classList.remove('hidden');
-            } else { alert('Введите номер'); }
-        }
+<div class="overlay" id="gift-overlay" onclick="if(event.target===this)closeGifts()">
+  <div class="sheet">
+    <h3>Отправить подарок</h3>
+    <div class="sub" id="gift-sub"></div>
+    <div class="grid" id="gift-grid"></div>
+    <button class="btn" id="gift-send" onclick="sendGift()" disabled>Выберите подарок</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
 
-        function login() {
-            const code = document.getElementById('code-input').value;
-            if (code.length > 0) {
-                document.getElementById('code-screen').classList.add('hidden');
-                document.getElementById('main-screen').classList.remove('hidden');
-            } else { alert('Введите код'); }
-        }
+<script>
+const $ = id => document.getElementById(id);
+const GIFTS = [
+  {e:"🧸",n:"Мишка",p:50},{e:"🌹",n:"Роза",p:25},{e:"🎂",n:"Торт",p:75},
+  {e:"💎",n:"Алмаз",p:300},{e:"🚀",n:"Ракета",p:150},{e:"🏆",n:"Кубок",p:200},
+  {e:"🎁",n:"Подарок",p:100},{e:"🍀",n:"Клевер",p:30},{e:"👑",n:"Корона",p:500}
+];
+const COLORS = ["#e17076","#7bc862","#e5ca77","#65aadd","#a695e7","#ee7aae","#6ec9cb","#faa774"];
+const REPLIES = ["Привет! 👋","Ого, круто!","Согласен 😄","Расскажи подробнее","Хорошо, договорились","Ха-ха, отлично","Спасибо!"];
 
-        function openChat() {
-            document.getElementById('chat-screen').style.display = 'flex';
-        }
+let state = JSON.parse(localStorage.getItem("discogram") || "null") || {
+  logged:false, stars:500,
+  chats:[
+    {id:1,name:"Общий чат",msgs:[{t:"Добро пожаловать в Discogram!",out:0,time:Date.now()}],unread:1},
+    {id:2,name:"Алексей",msgs:[{t:"Как дела?",out:0,time:Date.now()-3600000}],unread:1},
+    {id:3,name:"Мария",msgs:[],unread:0},
+    {id:4,name:"Дизайн-команда",msgs:[{t:"Макеты готовы ✅",out:0,time:Date.now()-86400000}],unread:0}
+  ]
+};
+let current = null, selectedGift = null;
+const save = () => localStorage.setItem("discogram", JSON.stringify(state));
+const fmt = t => new Date(t).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+const color = id => COLORS[id % COLORS.length];
 
-        function closeChat() {
-            document.getElementById('chat-screen').style.display = 'none';
-        }
+function show(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+}
+function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2000); }
 
-        function sendMessage() {
-            const input = document.getElementById('msg-input');
-            if (input.value.trim()) {
-                const msg = document.createElement('div');
-                msg.className = 'msg';
-                msg.innerText = input.value;
-                document.getElementById('messages').appendChild(msg);
-                input.value = '';
-                document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
-            }
-        }
-    </script>
+/* Auth */
+function goToCode(){
+  const phone = $("phone-input").value.trim();
+  if (phone.length > 5){ $("code-hint").textContent = "Код отправлен на " + phone; show("code-screen"); $("code-input").focus(); }
+  else toast("Введите номер");
+}
+function login(){
+  if ($("code-input").value.trim().length > 0){ state.logged = true; save(); enterMain(); }
+  else toast("Введите код");
+}
+function logout(){ state.logged = false; save(); show("login-screen"); }
+function enterMain(){ show("main-screen"); renderChats(); updateBalance(); }
+function updateBalance(){ $("balance").textContent = "⭐ " + state.stars; }
+function addStars(){ state.stars += 100; save(); updateBalance(); toast("+100 ⭐ начислено"); }
+
+/* Chat list */
+function lastText(c){
+  const m = c.msgs[c.msgs.length-1];
+  if (!m) return "Нет сообщений";
+  return (m.out ? "Вы: " : "") + (m.gift ? "🎁 Подарок: " + m.gift.n : m.t);
+}
+function renderChats(){
+  const q = $("search").value.toLowerCase();
+  const list = $("chat-list"); list.innerHTML = "";
+  state.chats.filter(c => c.name.toLowerCase().includes(q))
+    .sort((a,b) => (b.msgs.at(-1)?.time||0) - (a.msgs.at(-1)?.time||0))
+    .forEach(c => {
+      const last = c.msgs.at(-1);
+      const el = document.createElement("div"); el.className = "chat-item";
+      el.onclick = () => openChat(c.id);
+      el.innerHTML = '<div class="avatar"></div><div class="ci-body"><div class="ci-row"><div class="ci-name"></div><div class="ci-time"></div></div><div class="ci-row"><div class="ci-last"></div></div></div>';
+      const av = el.querySelector(".avatar"); av.textContent = c.name[0]; av.style.background = color(c.id);
+      el.querySelector(".ci-name").textContent = c.name;
+      el.querySelector(".ci-time").textContent = last ? fmt(last.time) : "";
+      el.querySelector(".ci-last").textContent = lastText(c);
+      if (c.unread){ const b=document.createElement("div"); b.className="badge"; b.textContent=c.unread; el.querySelector(".ci-body .ci-row:last-child").appendChild(b); }
+      list.appendChild(el);
+    });
+}
+
+/* Chat */
+function openChat(id){
+  current = state.chats.find(c => c.id === id); current.unread = 0; save();
+  $("ch-name").textContent = current.name;
+  const av = $("ch-avatar"); av.textContent = current.name[0]; av.style.background = color(id);
+  setStatus("в сети", false);
+  renderMessages(); show("chat-screen");
+}
+function closeChat(){ current = null; enterMain(); }
+function setStatus(t, typing){ const s=$("ch-status"); s.textContent=t; s.classList.toggle("typing",typing); }
+
+function renderMessages(){
+  const box = $("messages"); box.innerHTML = "";
+  const d = document.createElement("div"); d.className = "day"; d.textContent = "Сегодня"; box.appendChild(d);
+  current.msgs.forEach(addBubble);
+  box.scrollTop = box.scrollHeight;
+}
+function addBubble(m){
+  const box = $("messages"), el = document.createElement("div");
+  if (m.gift){
+    el.className = "gift-card";
+    el.innerHTML = '<div class="big"></div><div class="gt"></div><div class="gn"></div><div class="gp"></div>';
+    el.querySelector(".big").textContent = m.gift.e;
+    el.querySelector(".gt").textContent = m.out ? "Вы отправили подарок" : "Вам отправили подарок";
+    el.querySelector(".gn").textContent = m.gift.n;
+    el.querySelector(".gp").textContent = "⭐ " + m.gift.p;
+  } else {
+    el.className = "msg " + (m.out ? "out" : "in");
+    const span = document.createElement("span"); span.textContent = m.t;
+    const meta = document.createElement("span"); meta.className = "meta";
+    meta.innerHTML = fmt(m.time) + (m.out ? ' <span class="ticks">✓✓</span>' : "");
+    el.append(span, meta);
+  }
+  box.appendChild(el); box.scrollTop = box.scrollHeight;
+}
+function push(m){ current.msgs.push(m); addBubble(m); save(); }
+
+function sendMessage(){
+  const inp = $("msg-input"), text = inp.value.trim();
+  if (!text) return;
+  push({t:text,out:1,time:Date.now()});
+  inp.value = ""; inp.style.height = "42px";
+  autoReply();
+}
+function autoReply(){
+  const chat = current;
+  setTimeout(() => current === chat && setStatus("печатает…", true), 600);
+  setTimeout(() => {
+    const m = {t:REPLIES[Math.floor(Math.random()*REPLIES.length)],out:0,time:Date.now()};
+    if (current === chat){ push(m); setStatus("в сети", false); }
+    else { chat.msgs.push(m); chat.unread++; save(); }
+  }, 1800);
+}
+$("msg-input").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+});
+$("msg-input").addEventListener("input", e => {
+  e.target.style.height = "42px"; e.target.style.height = Math.min(e.target.scrollHeight,110) + "px";
+});
+
+/* Gifts */
+function openGifts(){
+  selectedGift = null;
+  $("gift-sub").textContent = "Получатель: " + current.name + " · Баланс: ⭐ " + state.stars;
+  const g = $("gift-grid"); g.innerHTML = "";
+  GIFTS.forEach((x,i) => {
+    const b = document.createElement("button"); b.className = "gift";
+    b.innerHTML = '<div class="e"></div><div class="n"></div><div class="p"></div>';
+    b.querySelector(".e").textContent = x.e; b.querySelector(".n").textContent = x.n; b.querySelector(".p").textContent = "⭐ " + x.p;
+    b.onclick = () => {
+      selectedGift = x;
+      g.querySelectorAll(".gift").forEach(el => el.classList.remove("sel")); b.classList.add("sel");
+      const btn = $("gift-send"); btn.disabled = false; btn.textContent = "Отправить за ⭐ " + x.p;
+    };
+    g.appendChild(b);
+  });
+  const btn = $("gift-send"); btn.disabled = true; btn.textContent = "Выберите подарок";
+  $("gift-overlay").classList.add("show");
+}
+function closeGifts(){ $("gift-overlay").classList.remove("show"); }
+function sendGift(){
+  if (!selectedGift) return;
+  if (state.stars < selectedGift.p){ toast("Недостаточно звёзд ⭐"); return; }
+  state.stars -= selectedGift.p;
+  push({gift:selectedGift,out:1,time:Date.now()});
+  closeGifts(); confetti(selectedGift.e); toast("Подарок отправлен!");
+  setTimeout(() => {
+    setStatus("печатает…", true);
+    setTimeout(() => { push({t:"Вау, спасибо за подарок! 😍",out:0,time:Date.now()}); setStatus("в сети", false); }, 1400);
+  }, 700);
+}
+function confetti(emoji){
+  for (let i=0;i<24;i++){
+    const c = document.createElement("div"); c.className = "confetti"; c.textContent = emoji;
+    c.style.left = Math.random()*100 + "vw"; c.style.animationDelay = Math.random()*.6 + "s";
+    c.style.fontSize = 18 + Math.random()*20 + "px";
+    document.body.appendChild(c); setTimeout(() => c.remove(), 2800);
+  }
+}
+
+/* Start */
+if (state.logged) enterMain();
+</script>
 </body>
 </html>
